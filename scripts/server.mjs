@@ -42,8 +42,29 @@ const server = http.createServer((req, res) => {
       'Referrer-Policy': 'no-referrer',
       'Content-Security-Policy': "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     };
+        if (req.method === 'HEAD') {
+      res.writeHead(200, headers);
+      res.end();
+      return;
+    }
+
+    if (filePath === path.join(root, 'index.html')) {
+      fs.readFile(filePath, 'utf8', (readError, html) => {
+        if (readError) {
+          res.writeHead(500, {
+            'Content-Type': 'text/plain; charset=utf-8'
+          });
+          res.end('Internal Server Error');
+          return;
+        }
+
+        res.writeHead(200, headers);
+        res.end(html.replaceAll('%BASE_URL%', '/'));
+      });
+      return;
+    }
+
     res.writeHead(200, headers);
-    if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(filePath).pipe(res);
   });
 });
