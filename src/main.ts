@@ -57,7 +57,7 @@ class App extends React.Component {
   async loadApp() {
     try {
       await openDatabase();
-      const response = await fetch('/data/dictionary.json', { cache: 'no-store' });
+      const response = await fetch('data/dictionary.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(`Не удалось загрузить dictionary.json (HTTP ${response.status}). Проверьте наличие файла public/data/dictionary.json.`);
       let raw: unknown;
       try { raw = await response.json(); } catch { throw new Error('Файл dictionary.json содержит некорректный JSON. Исправьте его вручную и перезагрузите приложение.'); }
